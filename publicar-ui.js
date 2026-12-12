@@ -37,6 +37,26 @@ function guardarImagen(imagen) {
     return nombre;
 }
 
+function guardarSinSubir(datos) {
+    const anterior = leerJSON('noticias.json', { version: 0 });
+    const noticias = (datos.noticias ?? []).map((noticia) => {
+        const copia = { ...noticia };
+        if (copia.imagenNueva) {
+            const nombre = guardarImagen(copia.imagenNueva);
+            copia.image = { file: nombre, width: 800, height: 454 };
+            delete copia.imagenNueva;
+        }
+        return copia;
+    });
+    fs.writeFileSync(path.join(raiz, 'noticias.json'), JSON.stringify({ version: Number(anterior.version ?? 0), news: noticias }, null, 2));
+
+    const vault = leerJSON('news.json', { vault: {} });
+    vault.vault = {
+        codes: (datos.codigos ?? []).filter((c) => (c.code ?? '').trim()),
+        colors: datos.colores ?? vault.vault.colors ?? [],
+    };
+    fs.writeFileSync(path.join(raiz, 'news.json'), JSON.stringify(vault, null, 2));
+}
 function publicar(datos) {
     const lineas = [];
     const correr = (programa, args) => {
@@ -98,6 +118,18 @@ const servidor = http.createServer((pedido, respuesta) => {
         respuesta.end(JSON.stringify(estado()));
         return;
     }
+    if (pedido.url === '/api/guardar' && pedido.method === 'POST') {
+        let cuerpo = '';
+        pedido.on('data', (trozo) => { cuerpo += trozo; });
+        pedido.on('end', () => {
+            let resultado;
+            try { guardarSinSubir(JSON.parse(cuerpo)); resultado = { ok: true }; }
+            catch (error) { resultado = { ok: false, log: String(error.message) }; }
+            respuesta.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            respuesta.end(JSON.stringify(resultado));
+        });
+        return;
+    }
     if (pedido.url === '/api/publicar' && pedido.method === 'POST') {
         let cuerpo = '';
         pedido.on('data', (trozo) => { cuerpo += trozo; });
@@ -120,14 +152,10 @@ const servidor = http.createServer((pedido, respuesta) => {
 // si el puerto esta ocupado (por ejemplo, la interfaz ya estaba abierta) prueba el siguiente
 servidor.on('error', (error) => {
     if (error.code !== 'EADDRINUSE') throw error;
-    if (puerto - inicial >= 10) {
-        console.log('No hay ningun puerto libre entre ' + inicial + ' y ' + puerto + '.');
-        console.log('Puede que la interfaz ya este abierta en otra ventana del navegador.');
-        return;
-    }
-    puerto++;
-    console.log('El puerto anterior estaba ocupado, probando con ' + puerto + '...');
-    servidor.listen(puerto, '127.0.0.1');
+    const direccion = 'http://127.0.0.1:' + puerto;
+    console.log('La interfaz ya estaba abierta en ' + direccion + ', uso esa.');
+    try { execFileSync('cmd', ['/c', 'start', '', direccion], { stdio: 'ignore' }); } catch {}
+    process.exit(0);
 });
 
 servidor.on('listening', () => {
