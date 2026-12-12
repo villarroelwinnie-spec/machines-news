@@ -39,8 +39,11 @@ function build(source, outDir) {
             blocks.push(['1', key, width, height, isVideo, b64(item.link ?? '')].join(','));
         }
         else if (item.link) {
-            // a link with no picture still needs a block to be clickable
-            blocks.push(['1', '', 0, 0, 0, b64(item.link)].join(','));
+            // sin imagen no hay bloque donde colgar el enlace (GD no traga un bloque
+            // de imagen vacio), asi que el enlace se escribe al final del texto
+            const conEnlace = (item.text ? item.text + String.fromCharCode(10) : '') + item.link;
+            if (blocks.length) blocks[blocks.length - 1] = '0,' + b64(conEnlace);
+            else blocks.push('0,' + b64(conEnlace));
         }
         if (!blocks.length) return;
 
