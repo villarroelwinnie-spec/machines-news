@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Machines — Publicar</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #16181d; color: #e9eaee; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { padding: 18px 28px; background: #1e2128; border-bottom: 1px solid #2c303a; display: flex; align-items: center; gap: 14px; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: .2px; }
+  header .estado { margin-left: auto; font-size: 13px; color: #8b93a3; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 28px 90px; }
+  section { background: #1b1e25; border: 1px solid #2c303a; border-radius: 10px; padding: 20px 22px; margin-bottom: 22px; }
+  h2 { margin: 0 0 4px; font-size: 16px; }
+  .ayuda { color: #8b93a3; font-size: 13px; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; color: #aeb6c4; margin: 12px 0 5px; }
+  input[type=text], textarea, input[type=number] {
+    width: 100%; padding: 9px 11px; border-radius: 7px; border: 1px solid #343a46;
+    background: #12141a; color: #e9eaee; font: inherit;
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: #4d7cff; }
+  .fila { display: flex; gap: 14px; }
+  .fila > div { flex: 1; }
+  button { font: inherit; border: none; border-radius: 7px; padding: 9px 16px; cursor: pointer; }
+  .principal { background: #3f6fe8; color: #fff; font-weight: 600; }
+  .principal:hover { background: #4d7cff; }
+  .secundario { background: #2a2f3a; color: #d7dbe4; }
+  .secundario:hover { background: #333a47; }
+  .peligro { background: #40232a; color: #ff9a9a; }
+  .lista { margin-top: 10px; }
+  .item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #262a33; }
+  .item:first-child { border-top: none; }
+  .item .cuerpo { flex: 1; min-width: 0; }
+  .item .titulo { font-weight: 600; }
+  .item .meta { color: #8b93a3; font-size: 13px; }
+  .item .texto { color: #c3c9d4; font-size: 13px; margin-top: 3px; white-space: pre-wrap; }
+  .vacio { color: #70788a; font-style: italic; padding: 10px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th { text-align: left; font-size: 12px; color: #8b93a3; font-weight: 600; padding: 6px 8px; }
+  td { padding: 5px 8px; border-top: 1px solid #262a33; }
+  td input[type=text], td input[type=number] { padding: 6px 8px; }
+  .color { width: 44px; height: 34px; padding: 2px; border: 1px solid #343a46; border-radius: 7px; background: #12141a; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #1e2128; border-top: 1px solid #2c303a; padding: 14px 28px; display: flex; gap: 14px; align-items: center; }
+  .barra .aviso { color: #8b93a3; font-size: 13px; }
+  #salida { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12.5px; color: #9fe6b0; background: #11151a; border-radius: 8px; padding: 12px 14px; margin-top: 14px; display: none; }
+  #salida.error { color: #ff9a9a; }
+  .miniatura { max-width: 160px; border-radius: 6px; border: 1px solid #343a46; display: block; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Geometry Dash: Machines — Publicar</h1>
+  <span class="estado" id="estado">cargando…</span>
+</header>
+
+<main>
+  <section>
+    <h2>Nueva noticia</h2>
+    <p class="ayuda">Sale en el botón NEWS del menú. El texto acepta los colores de GD:
+      <code>&lt;cy&gt;amarillo&lt;/c&gt;</code>, <code>&lt;cg&gt;verde&lt;/c&gt;</code>.</p>
+
+    <label>Título</label>
+    <input type="text" id="titulo" placeholder="La beta ya está aquí">
+
+    <label>Texto</label>
+    <textarea id="texto" placeholder="Lo que quieras contar."></textarea>
+
+    <div class="fila">
+      <div>
+        <label>Fecha (se rellena sola)</label>
+        <input type="text" id="fecha">
+      </div>
+      <div>
+        <label>Enlace (opcional)</label>
+        <input type="text" id="enlace" placeholder="https://discord.gg/...">
+      </div>
+      <div>
+        <label>Texto del botón</label>
+        <input type="text" id="enlaceTexto" placeholder="Discord">
+      </div>
+    </div>
+
+    <label>Imagen (opcional)</label>
+    <input type="file" id="imagen" accept="image/png,image/jpeg">
+    <img class="miniatura" id="miniatura" style="display:none">
+
+    <div style="margin-top:16px">
+      <button class="principal" onclick="anadirNoticia()">Añadir noticia</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Noticias publicadas</h2>
+    <p class="ayuda">La de arriba es la más reciente. Se ven todas en el juego, con flechas.</p>
+    <div class="lista" id="listaNoticias"></div>
+  </section>
+
+  <section>
+    <h2>Códigos del vault</h2>
+    <p class="ayuda">Lo que el Starlock acepta como respuesta. <strong>Pista</strong> es la frase que dice,
+      y el color es el de esa frase.</p>
+    <table>
+      <thead><tr><th>Código</th><th>En español</th><th>En portugués</th><th>Pista</th><th>Orbes</th><th>Color</th><th></th></tr></thead>
+      <tbody id="tablaCodigos"></tbody>
+    </table>
+    <div style="margin-top:12px">
+      <button class="secundario" onclick="anadirCodigo()">Añadir código</button>
+    </div>
+  </section>
+</main>
+
+<div class="barra">
+  <button class="principal" onclick="publicar()">Publicar en el juego</button>
+  <span class="aviso" id="aviso">Los cambios no están subidos hasta que pulses aquí.</span>
+</div>
+<div style="max-width:980px;margin:0 auto;padding:0 28px 110px"><div id="salida"></div></div>
+
+<script>
+let datos = { noticias: [], codigos: [] };
+let imagenNueva = null;
+
+const $ = (id) => document.getElementById(id);
+
+function hoy() {
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const d = new Date();
+  return d.getDate() + ' de ' + meses[d.getMonth()] + ' de ' + d.getFullYear();
+}
+
+$('fecha').value = hoy();
+
+$('imagen').addEventListener('change', (e) => {
+  const archivo = e.target.files[0];
+  if (!archivo) { imagenNueva = null; $('miniatura').style.display = 'none'; return; }
+  const lector = new FileReader();
+  lector.onload = () => {
+    imagenNueva = { nombre: archivo.name, datos: lector.result };
+    $('miniatura').src = lector.result;
+    $('miniatura').style.display = 'block';
+  };
+  lector.readAsDataURL(archivo);
+});
+
+async function cargar() {
+  const r = await fetch('/api/estado');
+  datos = await r.json();
+  $('estado').textContent = datos.noticias.length + ' noticias · ' + datos.codigos.length + ' códigos';
+  pintarNoticias();
+  pintarCodigos();
+}
+
+function pintarNoticias() {
+  const lista = $('listaNoticias');
+  if (!datos.noticias.length) { lista.innerHTML = '<div class="vacio">Todavía no hay ninguna.</div>'; return; }
+  lista.innerHTML = '';
+  datos.noticias.forEach((n, i) => {
+    const fila = document.createElement('div');
+    fila.className = 'item';
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'cuerpo';
+    const t = document.createElement('div'); t.className = 'titulo'; t.textContent = n.title || '(sin título)';
+    const m = document.createElement('div'); m.className = 'meta'; m.textContent = n.date || '';
+    const x = document.createElement('div'); x.className = 'texto'; x.textContent = n.text || '';
+    cuerpo.append(t, m, x);
+    const borrar = document.createElement('button');
+    borrar.className = 'peligro'; borrar.textContent = 'Borrar';
+    borrar.onclick = () => { datos.noticias.splice(i, 1); pintarNoticias(); };
+    fila.append(cuerpo, borrar);
+    lista.append(fila);
+  });
+}
+
+function anadirNoticia() {
+  const titulo = $('titulo').value.trim();
+  const texto = $('texto').value.trim();
+  if (!titulo && !texto) { alert('Ponle al menos un título o un texto.'); return; }
+
+  const maxID = datos.noticias.reduce((m, n) => Math.max(m, Number(n.id) || 0), 0);
+  const noticia = { id: maxID + 1, date: $('fecha').value.trim(), title: titulo, text: texto };
+  const enlace = $('enlace').value.trim();
+  if (enlace) { noticia.link = enlace; const et = $('enlaceTexto').value.trim(); if (et) noticia.linkLabel = et; }
+  if (imagenNueva) noticia.imagenNueva = imagenNueva;
+
+  datos.noticias.unshift(noticia);
+  $('titulo').value = ''; $('texto').value = ''; $('enlace').value = ''; $('enlaceTexto').value = '';
+  $('imagen').value = ''; $('miniatura').style.display = 'none'; imagenNueva = null;
+  pintarNoticias();
+}
+
+function pintarCodigos() {
+  const cuerpo = $('tablaCodigos');
+  cuerpo.innerHTML = '';
+  datos.codigos.forEach((c, i) => {
+    const fila = document.createElement('tr');
+    const campo = (clave, ancho) => {
+      const td = document.createElement('td');
+      const input = document.createElement('input');
+      input.type = 'text'; input.value = c[clave] || '';
+      input.oninput = () => { c[clave] = input.value; };
+      td.append(input); fila.append(td); return td;
+    };
+    campo('code'); campo('codeEs'); campo('codePt'); campo('text');
+
+    const tdOrbes = document.createElement('td');
+    const orbes = document.createElement('input');
+    orbes.type = 'number'; orbes.min = '0'; orbes.value = c.orbs || 0;
+    orbes.oninput = () => { c.orbs = Number(orbes.value) || 0; };
+    tdOrbes.append(orbes); fila.append(tdOrbes);
+
+    const tdColor = document.createElement('td');
+    const color = document.createElement('input');
+    color.type = 'color'; color.className = 'color';
+    color.value = '#' + (c.color || 'ffffff');
+    color.oninput = () => { c.color = color.value.slice(1); };
+    tdColor.append(color); fila.append(tdColor);
+
+    const tdBorrar = document.createElement('td');
+    const borrar = document.createElement('button');
+    borrar.className = 'peligro'; borrar.textContent = 'Borrar';
+    borrar.onclick = () => { datos.codigos.splice(i, 1); pintarCodigos(); };
+    tdBorrar.append(borrar); fila.append(tdBorrar);
+
+    cuerpo.append(fila);
+  });
+}
+
+function anadirCodigo() {
+  datos.codigos.push({ code: '', codeEs: '', codePt: '', text: '', orbs: 1, color: 'ffffff' });
+  pintarCodigos();
+}
+
+async function publicar() {
+  const salida = $('salida');
+  salida.style.display = 'block';
+  salida.className = '';
+  salida.textContent = 'Publicando…';
+  try {
+    const r = await fetch('/api/publicar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos),
+    });
+    const resultado = await r.json();
+    salida.className = resultado.ok ? '' : 'error';
+    salida.textContent = resultado.log;
+    if (resultado.ok) await cargar();
+  }
+  catch (e) {
+    salida.className = 'error';
+    salida.textContent = 'No se pudo hablar con el programa: ' + e.message;
+  }
+}
+
+cargar();
+</script>
+</body>
+</html>
