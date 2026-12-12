@@ -11,7 +11,8 @@ const http = require('http');
 const { execFileSync } = require('child_process');
 
 const raiz = __dirname;
-const puerto = 4545;
+const inicial = 4545;
+let puerto = inicial;
 
 const leerJSON = (archivo, porDefecto) => {
     try { return JSON.parse(fs.readFileSync(path.join(raiz, archivo), 'utf8')); }
@@ -114,7 +115,20 @@ const servidor = http.createServer((pedido, respuesta) => {
     respuesta.end('no hay nada aqui');
 });
 
-servidor.listen(puerto, '127.0.0.1', () => {
+// si el puerto esta ocupado (por ejemplo, la interfaz ya estaba abierta) prueba el siguiente
+servidor.on('error', (error) => {
+    if (error.code !== 'EADDRINUSE') throw error;
+    if (puerto - inicial >= 10) {
+        console.log('No hay ningun puerto libre entre ' + inicial + ' y ' + puerto + '.');
+        console.log('Puede que la interfaz ya este abierta en otra ventana del navegador.');
+        return;
+    }
+    puerto++;
+    console.log('El puerto anterior estaba ocupado, probando con ' + puerto + '...');
+    servidor.listen(puerto, '127.0.0.1');
+});
+
+servidor.on('listening', () => {
     const direccion = 'http://127.0.0.1:' + puerto;
     console.log('Interfaz abierta en ' + direccion);
     console.log('Cierra esta ventana cuando termines.');
@@ -122,3 +136,5 @@ servidor.listen(puerto, '127.0.0.1', () => {
         try { execFileSync('cmd', ['/c', 'start', '', direccion], { stdio: 'ignore' }); } catch {}
     }
 });
+
+servidor.listen(puerto, '127.0.0.1');
