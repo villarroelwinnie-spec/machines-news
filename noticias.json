@@ -1,13 +1,16 @@
 {
-  "version": 1008,
+  "version": 1009,
   "news": [
     {
-      "id": 2,
+      "id": 1,
       "date": "12 de diciembre de 2026",
-      "title": "xxxxxxxxxxxxxxxxxxxxxxxx",
-      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxx",
-      "link": "xda",
-      "linkLabel": "adfaf"
+      "title": "xd",
+      "text": "xd",
+      "image": {
+        "file": "ship_170-color_1_uhd.png",
+        "width": 800,
+        "height": 454
+      }
     }
   ]
 }
