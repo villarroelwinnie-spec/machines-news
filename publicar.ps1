@@ -17,7 +17,7 @@ Set-Location -Path $PSScriptRoot
 
 # 1. el version sube solo: es lo unico que el juego mira para saber si hay algo nuevo
 $noticias = Get-Content -Raw -Path 'noticias.json' | ConvertFrom-Json
-$version = [int]$noticias.version + 1
+$version = [Math]::Max([int]$noticias.version + 1, 1000)
 $noticias.version = $version
 $noticias | ConvertTo-Json -Depth 10 | Set-Content -Path 'noticias.json' -Encoding UTF8
 Write-Host "Version de las noticias: $version"

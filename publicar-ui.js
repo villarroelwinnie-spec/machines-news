@@ -56,7 +56,9 @@ function publicar(datos) {
         }
         return copia;
     });
-    const version = Number(anterior.version ?? 0) + 1;
+    // por encima de las de RobTop (iban por la 8): GD solo se baja el archivo si el
+    // numero es mayor que el que ya tiene guardado
+    const version = Math.max(Number(anterior.version ?? 0) + 1, 1000);
     fs.writeFileSync(path.join(raiz, 'noticias.json'), JSON.stringify({ version, news: noticias }, null, 2));
     lineas.push('Version de las noticias: ' + version);
 

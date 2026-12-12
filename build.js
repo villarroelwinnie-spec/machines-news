@@ -52,7 +52,7 @@ function build(source, outDir) {
         ].join(';'));
     });
 
-    const version = Number(data.version ?? 1);
+    const version = Math.max(Number(data.version ?? 1), 1000);
     const plain = `${version},${latest}|` + encoded.join('|');
     const dat = zlib.gzipSync(Buffer.from(plain, 'utf8'))
         .toString('base64').split('+').join('-').split('/').join('_');
