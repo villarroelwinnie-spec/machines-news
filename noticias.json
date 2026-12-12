@@ -1,6 +1,14 @@
 {
-  "version": 1001,
+  "version": 1002,
   "news": [
+    {
+      "id": 2,
+      "date": "12 de diciembre de 2026",
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxx",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "link": "xda",
+      "linkLabel": "adfaf"
+    },
     {
       "id": 1,
       "date": "12 de diciembre de 2026",
