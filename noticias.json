@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "news": [
+    {
+      "id": 1,
+      "date": "12 de diciembre de 2026",
+      "title": "La beta ya está aquí",
+      "text": "Gracias por probar <cy>Geometry Dash: Machines</c>. Si encuentras algún fallo, cuéntalo en el <cg>Discord</c>.",
+      "link": "https://discord.gg/rek8ARHTdG",
+      "linkLabel": "Discord"
+    }
+  ]
+}
