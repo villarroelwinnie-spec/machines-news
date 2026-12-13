@@ -14,6 +14,20 @@ const raiz = __dirname;
 const inicial = 4545;
 let puerto = inicial;
 
+// Nada de esto debe tumbar el programa mientras se esta publicando: lo que falle se
+// anota en publicar.log y la ventana sigue abierta.
+const registro = path.join(raiz, 'publicar.log');
+function anotar(texto) {
+    try { fs.appendFileSync(registro, new Date().toLocaleString() + "  " + texto + String.fromCharCode(10)); } catch {}
+}
+
+process.on('uncaughtException', (error) => {
+    anotar('ERROR ' + (error && error.stack ? error.stack : error));
+    console.log('Hubo un error, pero sigo abierto. Mira publicar.log si algo no cuadra.');
+});
+process.on('unhandledRejection', (error) => {
+    anotar('ERROR (promesa) ' + (error && error.stack ? error.stack : error));
+});
 const leerJSON = (archivo, porDefecto) => {
     try { return JSON.parse(fs.readFileSync(path.join(raiz, archivo), 'utf8')); }
     catch { return porDefecto; }
@@ -108,6 +122,8 @@ function publicar(datos) {
 }
 
 const servidor = http.createServer((pedido, respuesta) => {
+    pedido.on('error', (error) => anotar('peticion cortada: ' + error.message));
+    respuesta.on('error', (error) => anotar('respuesta cortada: ' + error.message));
     if (pedido.url === '/' || pedido.url === '/index.html') {
         respuesta.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         respuesta.end(fs.readFileSync(path.join(raiz, 'ui.html')));
@@ -165,6 +181,11 @@ servidor.on('listening', () => {
     if (!process.argv.includes('--sin-navegador')) {
         try { execFileSync('cmd', ['/c', 'start', '', direccion], { stdio: 'ignore' }); } catch {}
     }
+});
+
+servidor.on('clientError', (error, socket) => {
+    anotar('cliente raro: ' + error.message);
+    try { socket.destroy(); } catch {}
 });
 
 servidor.listen(puerto, '127.0.0.1');
