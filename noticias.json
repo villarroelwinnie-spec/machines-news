@@ -1,22 +1,11 @@
 {
-  "version": 1040,
+  "version": 1044,
   "news": [
     {
-      "id": 3,
-      "date": "13 de diciembre de 2026",
-      "title": "xdddddd",
-      "text": "gsag"
-    },
-    {
       "id": 1,
-      "date": "8 de diciembre de 2026",
-      "title": "The Geometry Dash: Machines Icon Constest Is live!",
-      "text": "Create your own Icon for Geometry Dash: Machines more info in the link.",
-      "image": {
-        "file": "GDM_Promo_mini.png",
-        "width": 800,
-        "height": 454
-      }
+      "date": "13 de diciembre de 2026",
+      "title": "xd",
+      "text": ""
     }
   ]
 }
