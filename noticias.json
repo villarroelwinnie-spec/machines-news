@@ -1,6 +1,12 @@
 {
-  "version": 1035,
+  "version": 1036,
   "news": [
+    {
+      "id": 2,
+      "date": "13 de diciembre de 2026",
+      "title": "xd",
+      "text": ""
+    },
     {
       "id": 1,
       "date": "8 de diciembre de 2026",
