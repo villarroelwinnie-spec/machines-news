@@ -1,7 +1,20 @@
 {
-  "version": 1065,
-  "ultimo": 3,
+  "version": 1066,
+  "ultimo": 4,
   "news": [
+    {
+      "id": 4,
+      "date": "22 de diciembre de 2026",
+      "title": "Lightspeed is coming on January 20!",
+      "text": "Not familiar with Lightspeed? Take a look at their sneak peek. :)",
+      "link": "https://www.youtube.com/channel/UChnxuNFlHa2PSWEKDefmKiw",
+      "linkLabel": "Youtube",
+      "image": {
+        "file": "Desktop_Screenshot_2026.12.26_-_14.09.00.56.png",
+        "width": 800,
+        "height": 454
+      }
+    },
     {
       "id": 3,
       "date": "22 de diciembre de 2026",
